@@ -17,6 +17,12 @@ REPO_ROOT = Path(__file__).resolve().parent
 MODEL_DIR = REPO_ROOT / "outputs" / "models"
 FIGURES_DIR = REPO_ROOT / "outputs" / "figures"
 
+EXAMPLES = {
+    "Example: positive": "This coffee is smooth and rich, the best I have had. I will order it again.",
+    "Example: negative": "This coffee tastes burnt and bitter. Total waste of money.",
+    "Example: mixed": "Not bad, but I wouldn't buy it again.",
+}
+
 SENTIMENT_COLORS = {"Negative": "#d9534f", "Neutral": "#8a8a8a", "Positive": "#3a9d5d"}
 
 
@@ -69,8 +75,21 @@ def prediction_page(models):
             "(M2/M3 model work)."
         )
         return
-    review = st.text_area("Paste an Amazon food review", height=150)
-    if st.button("Predict", type="primary"):
+    st.caption(
+        "Works best on full sentences. These models add up word scores, so a very short "
+        "review with few signal words can be misread."
+    )
+
+    def use_example(text):
+        st.session_state["review"] = text
+        st.session_state["run_example"] = True
+
+    example_columns = st.columns(len(EXAMPLES))
+    for column, (label, text) in zip(example_columns, EXAMPLES.items()):
+        column.button(label, on_click=use_example, args=(text,), use_container_width=True)
+    review = st.text_area("Paste an Amazon food review", height=150, key="review")
+    run_example = st.session_state.pop("run_example", False)
+    if st.button("Predict", type="primary") or run_example:
         if not review.strip():
             st.warning("Enter a review first.")
             return
