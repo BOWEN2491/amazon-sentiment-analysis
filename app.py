@@ -1,7 +1,7 @@
 """Group Phi: Streamlit app for live Amazon food review sentiment prediction.
 
-App Engineer deliverable. Serves the team's trained classical models from
-outputs/models/ (see scripts/train_app_models.py) with side-by-side live
+App Engineer deliverable. Serves the team's trained models (classical and the feedforward network) from
+outputs/models/ (see scripts/train_app_models.py and scripts/train_fnn_app.py) with side-by-side live
 predictions and per-class confidence. If no artifacts are committed yet it
 runs in setup mode and shows the current dataset and feature-engineering
 results.
@@ -29,7 +29,12 @@ def load_models():
     import joblib
 
     for path in sorted(MODEL_DIR.glob("*.joblib")):
-        models[path.stem] = joblib.load(path)
+        artifact = joblib.load(path)
+        if "weights" in artifact:  # feedforward network saved as NumPy weights
+            from fnn_inference import FNNClassifier
+
+            artifact = {**artifact, "model": FNNClassifier(artifact["weights"])}
+        models[path.stem] = artifact
     return models
 
 
